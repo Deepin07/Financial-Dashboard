@@ -1,5 +1,6 @@
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Field from "@/components/ui/Field";
 import {
   expenseCategories,
   incomeCategories,
@@ -14,7 +15,8 @@ function TransactionForm({ onAdd }) {
     register,
     handleSubmit,
     reset,
-    watch,
+    setValue,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(transactionSchema),
@@ -28,10 +30,15 @@ function TransactionForm({ onAdd }) {
       paymentMethod: "",
       account: "",
       tags: "",
+      source: "",
+      depositAccount: "",
+      incomeType: "",
     },
   });
 
-  const transactionType = watch("type");
+  const transactionType = useWatch({ control, name: "type" });
+  const categories =
+    transactionType === "expense" ? expenseCategories : incomeCategories;
 
   function onSubmit(data) {
     onAdd(data);
@@ -44,91 +51,74 @@ function TransactionForm({ onAdd }) {
       noValidate
       className="grid gap-4 rounded-card border border-line-soft bg-surface p-6 sm:grid-cols-2"
     >
-      <div className="space y-2">
-        <label htmlFor="description" className="text-sm text-secondary">
-          Description
-        </label>
+      <Field label="Description" htmlFor="description" error={errors.description}>
         <input
           id="description"
           className={inputClass}
           {...register("description")}
         />
-        {errors.description && (
-          <p className="text-xs text-loss">{errors.description.message}</p>
-        )}
-      </div>
+      </Field>
 
-      <div className="space y-2">
-        <label htmlFor="amount" className="text-sm text-secondary">
-          Amount
-        </label>
+      <Field label="Amount" htmlFor="amount" error={errors.amount}>
         <input
           id="amount"
+          type="number"
+          step="0.01"
+          inputMode="decimal"
           className={inputClass}
           {...register("amount")}
         />
-        {errors.amount && (
-          <p className="text-xs text-loss">{errors.amount.message}</p>
-        )}
-      </div>
+      </Field>
 
-      <div className="space y-2">
-        <label htmlFor="type" className="text-sm text-secondary">
-          Transaction Type
-        </label>
-        <select id="type" className={inputClass} {...register("type")}>
+      <Field label="Transaction Type" htmlFor="type" error={errors.type}>
+        <select
+          id="type"
+          className={inputClass}
+          {...register("type", {
+            onChange: () => setValue("category", ""),
+          })}
+        >
           <option value="expense">Expense</option>
           <option value="income">Income</option>
         </select>
-      </div>
+      </Field>
 
-      <div className="space y-2">
-        <label htmlFor="date" className="text-sm text-secondary">
-          Date
-        </label>
+      <Field label="Date" htmlFor="date" error={errors.date}>
         <input
           id="date"
           type="date"
           className={inputClass}
           {...register("date")}
         />
-      </div>
+      </Field>
 
-      <div className="space y-2">
-        <label htmlFor="category" className="text-sm text-secondary">
-          Category
-        </label>
+      <Field label="Category" htmlFor="category" error={errors.category}>
         <select id="category" className={inputClass} {...register("category")}>
           <option value="">Choose a category</option>
-          {(transactionType === "expense"
-            ? expenseCategories
-            : incomeCategories
-          ).map((category) => (
+          {categories.map((category) => (
             <option key={category} value={category}>
               {category}
             </option>
           ))}
         </select>
-      </div>
+      </Field>
 
       {transactionType === "expense" && (
         <>
-          <div className="space y-2">
-            <label htmlFor="merchant" className="text-sm text-secondary">
-              Merchant
-            </label>
+          <Field label="Merchant" htmlFor="merchant" error={errors.merchant}>
             <input
               id="merchant"
               placeholder="Merchant or payee"
               className={inputClass}
               {...register("merchant")}
             />
-          </div>
+          </Field>
 
-          <div className="space y-2">
-            <label htmlFor="paymentMethod" className="text-sm text-secondary">
-              Payment Method
-            </label>
+          <Field
+            label="Payment Method"
+            htmlFor="paymentMethod"
+            error={errors.paymentMethod}
+          >
             <select
               id="paymentMethod"
               className={inputClass}
@@ -141,64 +131,57 @@ function TransactionForm({ onAdd }) {
               <option value="Bank Transfer">Bank Transfer</option>
               <option value="UPI">UPI</option>
             </select>
-          </div>
+          </Field>
 
-          <div className="space y-2">
-            <label htmlFor="account" className="text-sm text-secondary">
-              Account
-            </label>
+          <Field label="Account" htmlFor="account" error={errors.account}>
             <input
               id="account"
               placeholder="Account"
               className={inputClass}
               {...register("account")}
             />
-          </div>
+          </Field>
 
-          <div className="space y-2">
-            <label htmlFor="tags" className="text-sm text-secondary">
-              Tags
-            </label>
+          <Field label="Tags" htmlFor="tags" error={errors.tags}>
             <input
               id="tags"
               placeholder="Tags, separated by commas"
               className={inputClass}
               {...register("tags")}
             />
-          </div>
+          </Field>
         </>
       )}
 
       {transactionType === "income" && (
         <>
-          <div className="space y-2">
-            <label htmlFor="source" className="text-sm text-secondary">
-              Source
-            </label>
+          <Field label="Source" htmlFor="source" error={errors.source}>
             <input
               id="source"
               placeholder="Source or payer"
               className={inputClass}
               {...register("source")}
             />
-          </div>
+          </Field>
 
-          <div className="space y-2">
-            <label htmlFor="depositAccount" className="text-sm text-secondary">
-              Deposit Account
-            </label>
+          <Field
+            label="Deposit Account"
+            htmlFor="depositAccount"
+            error={errors.depositAccount}
+          >
             <input
               id="depositAccount"
               placeholder="Deposit account"
               className={inputClass}
               {...register("depositAccount")}
             />
-          </div>
+          </Field>
 
-          <div className="space y-2">
-            <label htmlFor="incomeType" className="text-sm text-secondary">
-              Income Type
-            </label>
+          <Field
+            label="Income Type"
+            htmlFor="incomeType"
+            error={errors.incomeType}
+          >
             <select
               id="incomeType"
               className={inputClass}
@@ -213,7 +196,7 @@ function TransactionForm({ onAdd }) {
               <option value="Gift">Gift</option>
               <option value="Refund">Refund</option>
             </select>
-          </div>
+          </Field>
         </>
       )}
 
