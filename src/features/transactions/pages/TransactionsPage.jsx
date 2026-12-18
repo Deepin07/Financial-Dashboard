@@ -1,23 +1,20 @@
-import { transactions as initialTransaction } from "@/data/mockData";
+//import { transactions as initialTransaction } from "@/data/mockData";
 import TransactionList from "../components/TransactionList";
 import TransactionForm from "../components/TransactionForm";
-import { useState } from "react";
+import { useTransactions } from "../hooks/useTransactions";
 
 function TransactionsPage() {
 
-  const[transactions, setTransaction] = useState(initialTransaction);
+  const { transactions, addTransaction } = useTransactions();
 
-  function handleAdd(data){
-    setTransaction((current) => [{id: crypto.randomUUID(), ...data}, ...current])
-  }
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-primary">
         Transactions
       </h1>
-      <TransactionForm onAdd={handleAdd} />
-      <TransactionList transactions = {transactions} />
+      <TransactionForm onAdd={addTransaction} />
+      <TransactionList transactions={transactions} />
     </div>
   )
 }
