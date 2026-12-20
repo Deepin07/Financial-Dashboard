@@ -1,8 +1,8 @@
-
+import { Trash2 } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { formatDate } from "@/lib/utils";
 
-function TransactionList({ transactions }) {
+function TransactionList({ transactions, onDelete }) {
   return (
     <div className="overflow-x-auto rounded-card bg-surface border border-line-soft">
       <table className="w-full text-left">
@@ -20,6 +20,9 @@ function TransactionList({ transactions }) {
             </th>
             <th className="px-6 py-4 text-sm font-semibold text-secondary text-right">
               Amount
+            </th>
+            <th className="px-6 py-4">
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -48,14 +51,25 @@ function TransactionList({ transactions }) {
 
               {/* Amount */}
               <td
-                className={`px-6 py-4 text-sm font-semibold text-right tabular-nums ${
-                  transaction.type === "income"
+                className={`px-6 py-4 text-sm font-semibold text-right tabular-nums ${transaction.type === "income"
                     ? "text-gain"
                     : "text-loss"
-                }`}
+                  }`}
               >
                 {transaction.type === "income" ? "+" : "-"}
                 {formatCurrency(transaction.amount)}
+              </td>
+
+              {/* Delete */}
+              <td className="px-6 py-2 text-right">
+                <button
+                  type="button"
+                  onClick={() => onDelete(transaction.id)}
+                  aria-label={`Delete ${transaction.description}`}
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-secondary hover:bg-elevated hover:text-loss"
+                >
+                  <Trash2 size={18} aria-hidden="true" />
+                </button>
               </td>
             </tr>
           ))}
@@ -64,7 +78,7 @@ function TransactionList({ transactions }) {
           {transactions.length === 0 && (
             <tr>
               <td
-                colSpan="4"
+                colSpan="5"
                 className="px-6 py-10 text-center text-sm text-secondary"
               >
                 No transactions found.
