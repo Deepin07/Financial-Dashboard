@@ -27,5 +27,9 @@ export function useTransactions(){
             id: crypto.randomUUID(), ...data}, ...current]);
     }
 
-    return { transactions, addTransaction };
+    function deleteTransaction(id){
+        setTransactions((current) => current.filter((t) => t.id !== id));
+    }
+
+    return { transactions, addTransaction, deleteTransaction };
 }

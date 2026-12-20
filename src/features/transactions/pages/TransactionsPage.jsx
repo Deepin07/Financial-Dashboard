@@ -1,11 +1,10 @@
-//import { transactions as initialTransaction } from "@/data/mockData";
 import TransactionList from "../components/TransactionList";
 import TransactionForm from "../components/TransactionForm";
 import { useTransactions } from "../hooks/useTransactions";
 
 function TransactionsPage() {
 
-  const { transactions, addTransaction } = useTransactions();
+  const { transactions, addTransaction, deleteTransaction } = useTransactions();
 
 
   return (
@@ -14,7 +13,7 @@ function TransactionsPage() {
         Transactions
       </h1>
       <TransactionForm onAdd={addTransaction} />
-      <TransactionList transactions={transactions} />
+      <TransactionList transactions={transactions} onDelete={deleteTransaction} />
     </div>
   )
 }
